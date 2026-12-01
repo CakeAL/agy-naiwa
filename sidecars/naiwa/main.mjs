@@ -23,6 +23,8 @@ const store = createSettingsStore();
 const logoPngPath = join(pluginDir, 'assets', 'naiwa-logo.png');
 const thinkingPngPath = join(pluginDir, 'assets', 'naiwa-thinking.png');
 const appIconPngPath = join(pluginDir, 'assets', 'app-icon.png');
+const standPngPath = join(pluginDir, 'assets', 'naiwa-stand.png');
+const standBgPngPath = join(pluginDir, 'assets', 'naiwa-stand-80.png');
 
 const buildAssetsPayload = settings => {
   const audio = resolveLaughAudio(pluginDir, store.dataDir, settings);
@@ -31,6 +33,8 @@ const buildAssetsPayload = settings => {
       logoDataUrl: readPngDataUrl(logoPngPath),
       thinkingDataUrl: readPngDataUrl(thinkingPngPath),
       appIconDataUrl: readPngDataUrl(appIconPngPath),
+      standDataUrl: readPngDataUrl(standPngPath),
+      standBgDataUrl: readPngDataUrl(standBgPngPath),
       laughAudioBase64: audio.base64,
       laughAudioMime: audio.mime
     },

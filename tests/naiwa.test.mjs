@@ -84,6 +84,8 @@ test('injected UI script compiles cleanly and handles mock DOM lifecycle', () =>
     assets: {
       logoDataUrl: 'data:image/png;base64,AAAA',
       thinkingDataUrl: 'data:image/png;base64,BBBB',
+      standDataUrl: 'data:image/png;base64,CCCC',
+      standBgDataUrl: 'data:image/png;base64,DDDD',
       laughAudioBase64: '',
       laughAudioMime: 'audio/mpeg'
     },
@@ -154,10 +156,39 @@ test('injected UI script compiles cleanly and handles mock DOM lifecycle', () =>
   dotSvg.querySelectorAll = sel => (sel === 'circle,rect,ellipse' ? [1, 2, 3, 4] : []);
   sidebarRow.querySelectorAll = sel => (sel === '*' ? [dotSvg] : []);
 
+  // Plain <div> settings modal WITHOUT role="dialog": compact 180px <nav> nested 4 levels inside left column + oklch() opaque inner right pane
+  const opaqueInnerPane = makeEl('div', {
+    rect: { left: 260, right: 900, bottom: 700, width: 640, height: 600 }
+  });
+  const settingsRightPane = makeEl('div', {
+    rect: { left: 260, right: 900, bottom: 700, width: 640, height: 600 },
+    children: [opaqueInnerPane]
+  });
+  opaqueInnerPane.parentElement = settingsRightPane;
+  const settingsLeftNav = makeEl('nav', {
+    textContent: '设置 通用 应用 外观 快捷键 通知 模型 浏览器 提供反馈',
+    rect: { left: 100, right: 260, bottom: 320, width: 160, height: 180 }
+  });
+  const navWrap3 = makeEl('div', { rect: { left: 100, right: 260, bottom: 500, width: 160, height: 400 }, children: [settingsLeftNav] });
+  const navWrap2 = makeEl('div', { rect: { left: 100, right: 260, bottom: 600, width: 160, height: 500 }, children: [navWrap3] });
+  const navWrap1 = makeEl('div', { rect: { left: 100, right: 260, bottom: 700, width: 160, height: 600 }, children: [navWrap2] });
+  settingsLeftNav.parentElement = navWrap3;
+  navWrap3.parentElement = navWrap2;
+  navWrap2.parentElement = navWrap1;
+  const settingsDialog = makeEl('div', {
+    rect: { left: 100, right: 900, bottom: 700, width: 800, height: 600 },
+    children: [navWrap1, settingsRightPane]
+  });
+  navWrap1.parentElement = settingsDialog;
+  settingsRightPane.parentElement = settingsDialog;
+
   const head = makeEl('head');
   const body = makeEl('body');
+  settingsDialog.parentElement = body;
   const docEl = makeEl('html');
   const savedDoc = globalThis.document;
+  const savedGetComputedStyle = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = el => (el === opaqueInnerPane ? { backgroundColor: 'oklch(0.21 0.02 265)' } : { backgroundColor: 'rgba(0, 0, 0, 0)' });
   globalThis.document = {
     head,
     body,
@@ -172,6 +203,7 @@ test('injected UI script compiles cleanly and handles mock DOM lifecycle', () =>
     querySelectorAll(sel) {
       if (sel === 'svg') return [officialSvg];
       if (sel.includes('.agy-sidebar-row')) return [sidebarRow];
+      if (sel === 'nav,aside,div') return [settingsDialog, navWrap1, navWrap2, navWrap3, settingsLeftNav, settingsRightPane, opaqueInnerPane];
       return [];
     },
     addEventListener() {},
@@ -180,19 +212,25 @@ test('injected UI script compiles cleanly and handles mock DOM lifecycle', () =>
 
   try {
     new Function(code)();
+    const styleEl = createdNodes.find(n => n.id === 'agy-naiwa-style');
+    assert.ok(styleEl?.textContent?.includes('url("data:image/png;base64,DDDD")'));
+    assert.ok(!styleEl?.textContent?.includes('var(--agy-naiwa-settings-bg-img)'));
     assert.equal(officialSvg.getAttribute('data-agy-naiwa-hidden-logo'), 'true');
     assert.equal(dotSvg.getAttribute('data-agy-naiwa-hidden-spinner'), 'true');
-    assert.deepEqual(globalThis.__agyNaiwa.getStats(), { logos: 1, spinners: 1, enabled: true });
+    assert.equal(opaqueInnerPane.getAttribute('data-agy-naiwa-settings-host'), 'true');
+    assert.deepEqual(globalThis.__agyNaiwa.getStats(), { logos: 1, spinners: 1, settingsBgs: 1, enabled: true });
 
     globalThis.__agyNaiwa.applyConfig({ ...payload, settings: { ...DEFAULT_SETTINGS, enabled: false } });
     assert.equal(officialSvg.getAttribute('data-agy-naiwa-hidden-logo'), null);
     assert.equal(dotSvg.getAttribute('data-agy-naiwa-hidden-spinner'), null);
-    assert.deepEqual(globalThis.__agyNaiwa.getStats(), { logos: 0, spinners: 0, enabled: false });
+    assert.equal(opaqueInnerPane.getAttribute('data-agy-naiwa-settings-host'), null);
+    assert.deepEqual(globalThis.__agyNaiwa.getStats(), { logos: 0, spinners: 0, settingsBgs: 0, enabled: false });
 
     globalThis.__agyNaiwa.dispose();
     assert.equal(globalThis.__agyNaiwa, undefined);
   } finally {
     globalThis.document = savedDoc;
+    globalThis.getComputedStyle = savedGetComputedStyle;
   }
 });
 
