@@ -1,0 +1,13 @@
+{
+  "name": "agy-naiwa",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Transform Antigravity new-conversation logo, sidebar thinking indicator, click audio, and macOS app icon into Naiwa (奶娃/奶蛙), with full settings toggles.",
+  "scripts": {
+    "install-plugin": "node scripts/install.mjs",
+    "apply-icon": "node scripts/app-icon.mjs apply",
+    "restore-icon": "node scripts/app-icon.mjs restore",
+    "test": "node --test tests/naiwa.test.mjs"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "agy-naiwa",
+  "displayName": "奶蛙主题 · Agy Naiwa",
+  "version": "1.0.0",
+  "description": "将 Antigravity 新建会话页 Logo 替换为奶娃、点击播放奶娃大笑音效、将侧边栏四点思考标志替换为奶蛙托腮，并支持一键修改与恢复 macOS 应用图标，所有修改均可在设置面板中独立开关。",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "打开奶蛙主题设置面板，调整音效或开关界面修改",
+    "把 Antigravity 的应用图标切换为奶娃或恢复原版",
+    "检查奶蛙主题插件当前的连接与生效状态"
+  ]
+}
